@@ -995,10 +995,17 @@ export function CoordinatorDashboard({ user, onLogout, onUpdateUser }: Coordinat
                               )}
                             </td>
                             <td className="px-6 py-5">
-                              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-emerald-700">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                Active
-                              </span>
+                              {u.email ? (
+                                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-emerald-700">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                  Active
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-amber-700">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                  Pending Setup
+                                </span>
+                              )}
                             </td>
                             <td className="px-6 py-5 text-right text-xs font-medium">
                               {u.id === user.id ? (
@@ -1009,7 +1016,7 @@ export function CoordinatorDashboard({ user, onLogout, onUpdateUser }: Coordinat
                                     onClick={() => {
                                       setEditingUser(u);
                                       setEditUserName(u.name);
-                                      setEditUserEmail(u.email.startsWith('pending-') ? '' : u.email);
+                                      setEditUserEmail(u.email || '');
                                       setEditUserPassword('');
                                       setUserEditError('');
                                       setUserEditSuccess('');

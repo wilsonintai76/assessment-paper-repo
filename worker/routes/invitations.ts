@@ -27,28 +27,29 @@ invitationRoutes.get('/invitations/emails', async (c) => {
 
 // ---------- POST /invitations ----------
 invitationRoutes.post('/invitations', async (c) => {
-  const { name, userId } = await c.req.json<{ name: string; userId: string }>();
-  if (!name) return c.json({ error: 'Name is required' }, 400);
+  try {
+    const { name, userId } = await c.req.json<{ name: string; userId: string }>();
+    if (!name) return c.json({ error: 'Name is required' }, 400);
 
-  const invitation = InvitationService.createInvitation(name);
+    const invitation = InvitationService.createInvitation(name);
 
-  // Insert invitation
-  await c.env.DB.prepare(
-    'INSERT INTO invitations (id, name, email, status, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)'
-  ).bind(invitation.id, invitation.name, invitation.email, invitation.status, invitation.createdAt, invitation.expiresAt).run();
+    await c.env.DB.prepare(
+      'INSERT INTO invitations (id, name, email, status, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(invitation.id, invitation.name, invitation.email, invitation.status, invitation.createdAt, invitation.expiresAt).run();
 
-  // Pre-create user (no email yet — user sets it on first login)
-  const newUserId = crypto.randomUUID();
-  await c.env.DB.prepare(
-    'INSERT INTO users (id, name, email, role, password, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime(\'now\'), datetime(\'now\'))'
-  ).bind(newUserId, name, '', 'lecturer', 'password123').run();
+    const newUserId = crypto.randomUUID();
+    await c.env.DB.prepare(
+      'INSERT INTO users (id, name, email, role, password, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime(\'now\'), datetime(\'now\'))'
+    ).bind(newUserId, name, null, 'lecturer', 'password123').run();
 
-  // Audit log
-  await c.env.DB.prepare(
-    'INSERT INTO audit_logs (id, action, user_id, details, timestamp) VALUES (?, ?, ?, ?, datetime(\'now\'))'
-  ).bind(crypto.randomUUID(), 'CREATE_INVITATION', userId, `Created invitation for ${name}`).run();
+    await c.env.DB.prepare(
+      'INSERT INTO audit_logs (id, action, user_id, details, timestamp) VALUES (?, ?, ?, ?, datetime(\'now\'))'
+    ).bind(crypto.randomUUID(), 'CREATE_INVITATION', userId, `Created invitation for ${name}`).run();
 
-  return c.json(invitation);
+    return c.json(invitation);
+  } catch (e: any) {
+    return c.json({ error: e.message || 'Server error' }, 500);
+  }
 });
 
 // ---------- GET /invitations/:token ----------
@@ -84,10 +85,10 @@ invitationRoutes.post('/invitations/:token/accept', async (c) => {
     'UPDATE invitations SET status = \'accepted\', accepted_at = datetime(\'now\') WHERE id = ?'
   ).bind(token).run();
 
-  // Find the pre-created user (no email yet — matched by name)
+  // Find the pre-created user (no email yet — matched by name and null email)
   const user = await c.env.DB.prepare(
-    'SELECT id, name, email, role, password FROM users WHERE email = ? AND name = ?'
-  ).bind('', invitation.name).first<User & { password: string }>();
+    'SELECT id, name, email, role, password FROM users WHERE email IS NULL AND name = ?'
+  ).bind(invitation.name).first<User & { password: string }>();
   if (user) {
     const actualEmail = email || '';
     await c.env.DB.prepare(
@@ -123,7 +124,7 @@ invitationRoutes.delete('/invitations/:id', async (c) => {
 
   // Remove associated user if still pending
   if (invitation.status === 'pending') {
-    await c.env.DB.prepare('DELETE FROM users WHERE email = ? AND name = ?').bind('', invitation.name).run();
+    await c.env.DB.prepare('DELETE FROM users WHERE email IS NULL AND name = ?').bind(invitation.name).run();
   }
   await c.env.DB.prepare('DELETE FROM invitations WHERE id = ?').bind(id).run();
 

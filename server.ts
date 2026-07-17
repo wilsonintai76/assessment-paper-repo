@@ -36,9 +36,7 @@ interface DB {
 const defaultDB: DB = {
   papers: [],
   users: [
-    { id: '1', name: 'Alice (Coordinator)', email: 'alice@corevault.edu', role: 'coordinator' },
-    { id: '2', name: 'Bob (Lecturer)', email: 'bob@corevault.edu', role: 'lecturer' },
-    { id: '3', name: 'Wilson (Coordinator)', email: 'wilson@poliku.edu.my', role: 'coordinator' }
+    { id: '1', name: 'Wilson (Coordinator)', email: 'wilson@poliku.edu.my', role: 'coordinator' }
   ],
   auditLogs: [],
   invitations: [],

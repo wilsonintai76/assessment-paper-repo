@@ -6,7 +6,7 @@
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE,
+  email TEXT UNIQUE,
   role TEXT NOT NULL CHECK(role IN ('coordinator', 'lecturer')),
   password TEXT NOT NULL DEFAULT 'password123',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -121,9 +121,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp);
 
 -- Seed data: default users
 INSERT OR IGNORE INTO users (id, name, email, role, password) VALUES
-  ('1', 'Alice (Coordinator)', 'alice@corevault.edu', 'coordinator', 'password123'),
-  ('2', 'Bob (Lecturer)', 'bob@corevault.edu', 'lecturer', 'password123'),
-  ('3', 'Wilson (Coordinator)', 'wilson@poliku.edu.my', 'coordinator', 'admin1234');
+  ('1', 'Wilson (Coordinator)', 'wilson@poliku.edu.my', 'coordinator', 'admin1234');
 
 -- Seed data: default courses
 INSERT OR IGNORE INTO courses (id, code, title) VALUES
