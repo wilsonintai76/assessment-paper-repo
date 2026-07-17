@@ -1,0 +1,6 @@
+{
+  "name": "DJJ10243 Workshop Technology Repository",
+  "description": "Assessment paper repository for Course DJJ10243: Workshop Technology. Features role-based access control, multiple sets, secure uploads, audit logs, and versioning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

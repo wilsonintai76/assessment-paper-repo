@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "assessment-paper-repo",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-07-17",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "assessment-paper-db",
+      "database_id": "ca757b63-61be-4479-ae09-74ee30f711d0"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "PAPERS_BUCKET",
+      "bucket_name": "assessment-papers"
+    }
+  ],
+
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "887ce2bbcd3244f599c6f56ce565fdb3"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+}
